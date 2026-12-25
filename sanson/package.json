@@ -1,0 +1,14 @@
+{
+  "name": "solar-ix",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SOLAR IX \u2014 cleaning robot dashboard",
+  "main": "server.mjs",
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

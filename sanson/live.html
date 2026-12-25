@@ -1,0 +1,540 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SOLAR IX — live</title>
+<meta name="theme-color" content="#0a0b0d">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<style>
+:root{
+  --bg:#0a0b0d; --panel:#12141a; --line:rgba(255,255,255,.10);
+  --ink:#f2f3f5; --dim:#9aa1ad; --hot:#ff6a3d; --gold:#ffc861; --ok:#41d18b; --bad:#ff5f6d;
+  --r:14px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{max-width:1080px;margin:0 auto;padding:18px 16px 64px}
+.head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0 18px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:baseline;gap:10px;text-decoration:none}
+.brand b{font-size:17px;letter-spacing:.14em}
+.brand span{font-size:12px;color:var(--dim);letter-spacing:.16em;text-transform:uppercase}
+.tools{display:flex;align-items:center;gap:10px}
+.btn{background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:999px;
+  padding:8px 14px;font-size:13px;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn:hover{border-color:rgba(255,255,255,.3)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--dim);display:inline-block;margin-inline-end:7px;vertical-align:1px}
+.dot.on{background:var(--ok);box-shadow:0 0 0 4px rgba(65,209,139,.14)}
+.dot.run{background:var(--hot);box-shadow:0 0 0 4px rgba(255,106,61,.16);animation:pulse 1.4s infinite}
+@keyframes pulse{50%{opacity:.45}}
+.status{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;margin:18px 0 6px;font-size:13.5px;color:var(--dim)}
+.status b{color:var(--ink);font-weight:600}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0 26px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+.kpi .lbl{font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.kpi .val{font-size:26px;font-weight:650;margin-top:8px;font-variant-numeric:tabular-nums}
+.kpi .val small{font-size:13px;color:var(--dim);font-weight:500;margin-inline-start:3px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:14px}
+.card h2{font-size:14px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin:0 0 14px;font-weight:600}
+.chart{width:100%;overflow:hidden}
+.chart svg{display:block;width:100%;height:auto}
+.legend{display:flex;gap:16px;font-size:12px;color:var(--dim);margin-top:10px}
+.legend i{width:10px;height:10px;border-radius:3px;display:inline-block;margin-inline-end:6px}
+.tblwrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:520px}
+table.nopower{min-width:0}
+table.nopower .pow{display:none}
+th,td{text-align:start;padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap;font-variant-numeric:tabular-nums}
+th{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);font-weight:600}
+tbody tr:first-child td{color:#fff}
+.empty{padding:26px 4px;color:var(--dim);font-size:14px;line-height:1.6}
+.foot{margin-top:22px;font-size:12.5px;color:var(--dim);line-height:1.7}
+@media (max-width:720px){
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .kpi .val{font-size:22px}
+}
+html[dir="rtl"] .brand span{letter-spacing:0}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px;align-items:start;margin-top:18px}
+.col-main{min-width:0}
+.col-side{position:sticky;top:14px}
+.side-head{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);font-weight:700}
+.side-sub{font-size:12px;color:var(--dim);margin:6px 0 14px;line-height:1.5}
+.mini{width:100%;border-collapse:collapse;font-size:12px;margin-bottom:6px;table-layout:fixed}
+.mini th,.mini td{padding:6px 4px;border-bottom:1px solid var(--line);white-space:nowrap}
+.mini th:first-child,.mini td:first-child{width:30px}
+.mini th{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
+.mini td:first-child{color:var(--dim)}
+.mini tr:last-child td{border-bottom:none}
+.side-block{margin-bottom:18px}
+.side-block h3{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin:0 0 8px;font-weight:600}
+.side-note{font-size:12px;color:var(--dim);line-height:1.6;margin-top:8px}
+.big{font-size:15px;font-weight:650}
+@media (max-width:900px){
+  .layout{grid-template-columns:minmax(0,1fr)}
+  .col-side{position:static}
+  .tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="head">
+    <a class="brand" href="index.html">
+      <b>SOLAR IX</b><span data-i18n="live">live</span>
+    </a>
+    <div class="tools">
+      <button class="btn" id="langBtn" type="button">العربية</button>
+      <a class="btn" href="index.html" data-i18n="back">Back to site</a>
+    </div>
+  </header>
+
+  <div class="status">
+    <span><i class="dot" id="connDot"></i><b id="connText">connecting…</b></span>
+    <span data-i18n="panel">Panel</span> <b id="panelVal">—</b>
+    <span data-i18n="updated">Last update</span> <b id="updatedVal">—</b>
+  </div>
+
+  <div class="layout">
+  <div class="col-main">
+  <div class="kpis">
+    <div class="kpi"><div class="lbl" data-i18n="kRuns">Runs</div><div class="val" id="kRuns">0</div></div>
+    <div class="kpi"><div class="lbl" data-i18n="kRecovery">Avg power recovery</div><div class="val" id="kRecovery">—<small>%</small></div></div>
+    <div class="kpi"><div class="lbl" data-i18n="kDust">Dust now</div><div class="val" id="kDust">—<small>%</small></div></div>
+    <div class="kpi"><div class="lbl" data-i18n="kCracks">Cracks found</div><div class="val" id="kCracks">0</div></div>
+  </div>
+
+  <div class="card">
+    <h2 data-i18n="cSoiling">Soiling before vs after each run</h2>
+    <div class="chart" id="chartSoiling"></div>
+    <div class="legend">
+      <span><i style="background:#6b7280"></i><span data-i18n="before">before</span></span>
+      <span><i style="background:var(--hot)"></i><span data-i18n="after">after</span></span>
+    </div>
+  </div>
+
+  <p class="empty" id="powerNote" style="display:none;margin:0 0 14px"></p>
+
+  <div class="card" id="cardPower">
+    <h2 data-i18n="cPower">Panel output before vs after each run</h2>
+    <div class="chart" id="chartPower"></div>
+    <div class="legend">
+      <span><i style="background:#6b7280"></i><span data-i18n="before">before</span></span>
+      <span><i style="background:var(--gold)"></i><span data-i18n="after">after</span></span>
+    </div>
+  </div>
+
+  <div class="card" id="cardRecovery">
+    <h2 data-i18n="cRecovery">Power recovery over runs</h2>
+    <div class="chart" id="chartRecovery"></div>
+  </div>
+
+  <div class="card">
+    <h2 data-i18n="cRuns">Runs</h2>
+    <div class="tblwrap">
+      <table>
+        <thead>
+          <tr>
+            <th data-i18n="tTime">Time</th>
+            <th data-i18n="tPanel">Panel</th>
+            <th data-i18n="tDustB">Dust before</th>
+            <th data-i18n="tDustA">Dust after</th>
+            <th class="pow" data-i18n="tPowB">W before</th>
+            <th class="pow" data-i18n="tPowA">W after</th>
+            <th class="pow" data-i18n="tRec">Recovery</th>
+            <th data-i18n="tCracks">Cracks</th>
+            <th data-i18n="tDur">Duration</th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <div class="empty" id="empty" data-i18n="empty">Waiting for the first reading from the robot…</div>
+  </div>
+
+  </div><!-- /col-main -->
+
+  <aside class="col-side">
+    <div class="card">
+      <div class="side-head" data-i18n="mTitle">Measured results</div>
+      <div class="side-sub" data-i18n="mSub">Recorded trials taken before the live runs, with a meter and the vision model.</div>
+
+      <div class="side-block">
+        <h3 data-i18n="mSoiling">Soiling trials (%)</h3>
+        <table class="mini">
+          <thead><tr><th>#</th><th data-i18n="before">before</th><th data-i18n="after">after</th></tr></thead>
+          <tbody id="mSoiling"></tbody>
+        </table>
+      </div>
+
+      <div class="side-block">
+        <h3 data-i18n="mPower">Power trials (W)</h3>
+        <table class="mini">
+          <thead><tr><th>#</th><th data-i18n="before">before</th><th data-i18n="after">after</th></tr></thead>
+          <tbody id="mPower"></tbody>
+        </table>
+        <div class="side-note" id="mPowerAvg"></div>
+      </div>
+
+      <div class="side-block">
+        <h3 data-i18n="mRul">Panel life</h3>
+        <div class="big" id="mRul"></div>
+        <div class="side-note" data-i18n="mRulNote">Estimated remaining life before and after cleaning.</div>
+      </div>
+    </div>
+  </aside>
+  </div><!-- /layout -->
+
+  <p class="foot" id="foot"></p>
+  <p class="foot" id="footContact"></p>
+</div>
+
+<script>
+/* ------------------------------------------------------------------ config */
+/* Same topic must be set in model_with_site.py on the laptop. */
+var TOPIC = "solarix-live-7f3c9a2e";
+var BASE  = "https://ntfy.sh";
+var STORE = "solarix.runs.v1";
+
+/* ------------------------------------------------------------------- words */
+var WORDS = {
+  en: {
+    live:"live", back:"Back to site", panel:"Panel", updated:"Last update",
+    kRuns:"Runs", kRecovery:"Avg recovery", kDust:"Dust now", kCracks:"Cracks found",
+    cSoiling:"Soiling before vs after each run", cPower:"Panel output before vs after each run",
+    cRecovery:"Power recovery over runs", cRuns:"Runs",
+    before:"before", after:"after",
+    tTime:"Time", tPanel:"Panel", tDustB:"Dust before", tDustA:"Dust after",
+    tPowB:"W before", tPowA:"W after", tRec:"Recovery", tCracks:"Cracks", tDur:"Duration",
+    empty:"Waiting for the first reading from the robot…",
+    connecting:"waiting for the robot", online:"live", offline:"waiting for the robot",
+    foot:"Every number on this page comes straight from the robot's laptop. Nothing is typed in by hand.",
+    contact:"For further info: ",
+    runs:"runs", sec:"s",
+    noPower:"Power is not read by the robot script, so the power charts stay hidden until power values arrive with a run.",
+    mTitle:"Measured results", mSub:"Recorded trials taken before the live runs, with a meter and the vision model.",
+    mSoiling:"Soiling trials (%)", mPower:"Power trials (W)", mRul:"Panel life",
+    mRulNote:"Estimated remaining life before and after cleaning.",
+    mPowerAvg:"Average recovery across the six power trials: ",
+    mYears:"years"
+  },
+  ar: {
+    live:"مباشر", back:"رجوع للموقع", panel:"اللوح", updated:"آخر تحديث",
+    kRuns:"عدد المرات", kRecovery:"متوسط التحسن", kDust:"الأتربة الآن", kCracks:"شروخ اتلقطت",
+    cSoiling:"الأتربة قبل وبعد كل مرة", cPower:"قدرة اللوح قبل وبعد كل مرة",
+    cRecovery:"تحسن القدرة مع كل مرة", cRuns:"القراءات",
+    before:"قبل", after:"بعد",
+    tTime:"الوقت", tPanel:"اللوح", tDustB:"أتربة قبل", tDustA:"أتربة بعد",
+    tPowB:"واط قبل", tPowA:"واط بعد", tRec:"التحسن", tCracks:"شروخ", tDur:"المدة",
+    empty:"مستنيين أول قراءة من الروبوت…",
+    connecting:"مستني الروبوت", online:"مباشر", offline:"مستني الروبوت",
+    foot:"كل رقم في الصفحة دي جاي من لاب الروبوت على طول. مفيش حاجة مكتوبة بإيد.",
+    contact:"للاستفسار: ",
+    runs:"قراءة", sec:"ث",
+    noPower:"البرنامج مش بيقيس قدرة اللوح، فالجرافات دي هتظهر أول ما تتبعت قراءة قدرة مع التشغيل.",
+    mTitle:"نتائج مسجلة", mSub:"تجارب اتاخدت قبل التشغيل الحي، بمقياس وموديل الرؤية.",
+    mSoiling:"تجارب الأتربة (%)", mPower:"تجارب القدرة (واط)", mRul:"عمر اللوح",
+    mRulNote:"العمر المتبقي المتوقع قبل وبعد التنضيف.",
+    mPowerAvg:"متوسط التحسن في الست تجارب: ",
+    mYears:"سنة"
+  }
+};
+var lang = (localStorage.getItem("solarix.lang") || "en");
+function t(k){ return (WORDS[lang] && WORDS[lang][k]) || WORDS.en[k] || k; }
+
+function applyLang(){
+  document.documentElement.lang = lang;
+  document.documentElement.dir = (lang === "ar") ? "rtl" : "ltr";
+  document.querySelectorAll("[data-i18n]").forEach(function(el){
+    el.textContent = t(el.getAttribute("data-i18n"));
+  });
+  document.getElementById("langBtn").textContent = (lang === "ar") ? "English" : "العربية";
+  document.getElementById("foot").textContent = t("foot");
+  var fc = document.getElementById("footContact");
+  fc.textContent = "";
+  fc.appendChild(document.createTextNode(t("contact")));
+  var tel = document.createElement("a");
+  tel.href = "tel:+201207550157";
+  tel.dir = "ltr";
+  tel.textContent = "+20 120 755 0157";
+  fc.appendChild(tel);
+  renderMeasured();
+  render();
+}
+
+/* -------------------------------------------------------------------- state */
+var runs = [];
+var live = null;
+var conn = "connecting";
+
+function load(){
+  try {
+    var raw = localStorage.getItem(STORE);
+    if (raw) { var a = JSON.parse(raw); if (Array.isArray(a)) runs = a; }
+  } catch(e) {}
+}
+function save(){
+  try { localStorage.setItem(STORE, JSON.stringify(runs.slice(-200))); } catch(e) {}
+}
+
+function ingest(obj){
+  if (!obj || !obj.type) return;
+  if (obj.type === "run"){
+    var id = obj.run_id || (obj.ts + "-" + (obj.panel || ""));
+    if (runs.some(function(r){ return r.run_id === id; })) return;
+    runs.push(obj);
+    runs.sort(function(a,b){ return String(a.ts||"").localeCompare(String(b.ts||"")); });
+    if (runs.length > 200) runs = runs.slice(-200);
+    save(); render();
+  } else if (obj.type === "live"){
+    live = obj; render();
+  } else if (obj.type === "reset"){
+    runs = []; live = null; save(); render();
+  }
+}
+
+/* -------------------------------------------------------------------- draw */
+function num(v){ return (v === null || v === undefined || isNaN(v)) ? null : Number(v); }
+function fmt(v, d){
+  var n = num(v); if (n === null) return "—";
+  return n.toFixed(d === undefined ? 1 : d);
+}
+function esc(s){
+  return String(s === undefined || s === null ? "" : s)
+    .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+function shortTime(iso){
+  if (!iso) return "—";
+  var d = new Date(iso);
+  if (isNaN(d.getTime())) return esc(iso);
+  var p = function(n){ return (n < 10 ? "0" : "") + n; };
+  return p(d.getHours()) + ":" + p(d.getMinutes()) + ":" + p(d.getSeconds());
+}
+
+function bars(el, rows, aKey, bKey, unit, colorB){
+  var W = 720, H = 220, pad = { l: 38, r: 8, t: 12, b: 26 };
+  if (!rows.length){
+    el.innerHTML = '<div class="empty">' + esc(t("empty")) + '</div>';
+    return;
+  }
+  var vals = [];
+  rows.forEach(function(r){ vals.push(num(r[aKey]) || 0); vals.push(num(r[bKey]) || 0); });
+  var max = Math.max.apply(null, vals.concat([1]));
+  var step = Math.pow(10, Math.floor(Math.log10(max)));
+  if (max / step > 5) step *= 5; else if (max / step > 2) step *= 2;
+  var top = Math.ceil(max / step) * step;
+  var iw = W - pad.l - pad.r, ih = H - pad.t - pad.b;
+  var slot = iw / rows.length;
+  var bw = Math.max(3, Math.min(18, slot / 3));
+  var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img">';
+  for (var g = 0; g <= 4; g++){
+    var y = pad.t + ih - (ih * g / 4);
+    s += '<line x1="' + pad.l + '" y1="' + y + '" x2="' + (W - pad.r) + '" y2="' + y + '" stroke="rgba(255,255,255,.08)"/>';
+    s += '<text x="' + (pad.l - 8) + '" y="' + (y + 4) + '" fill="#9aa1ad" font-size="11" text-anchor="end">' + (top * g / 4).toFixed(top < 10 ? 1 : 0) + '</text>';
+  }
+  rows.forEach(function(r, i){
+    var x = pad.l + slot * i + slot / 2;
+    var hA = (num(r[aKey]) || 0) / top * ih;
+    var hB = (num(r[bKey]) || 0) / top * ih;
+    s += '<rect x="' + (x - bw - 1) + '" y="' + (pad.t + ih - hA) + '" width="' + bw + '" height="' + Math.max(1, hA) + '" rx="2" fill="#6b7280"/>';
+    s += '<rect x="' + (x + 1) + '" y="' + (pad.t + ih - hB) + '" width="' + bw + '" height="' + Math.max(1, hB) + '" rx="2" fill="' + colorB + '"/>';
+    if (rows.length <= 14){
+      s += '<text x="' + x + '" y="' + (H - 8) + '" fill="#9aa1ad" font-size="10.5" text-anchor="middle">' + (i + 1) + '</text>';
+    }
+  });
+  s += '<text x="' + pad.l + '" y="' + (H - 8) + '" fill="#9aa1ad" font-size="10.5">' + esc(unit) + '</text>';
+  s += '</svg>';
+  el.innerHTML = s;
+}
+
+function line(el, values, unit, color){
+  var W = 720, H = 200, pad = { l: 40, r: 10, t: 14, b: 24 };
+  var pts = values.filter(function(v){ return num(v) !== null; });
+  if (!pts.length){ el.innerHTML = '<div class="empty">' + esc(t("empty")) + '</div>'; return; }
+  var min = Math.min.apply(null, pts), max = Math.max.apply(null, pts);
+  if (max === min){ max = min + 1; }
+  var span = max - min;
+  var lo = Math.floor((min - span * 0.15) / 5) * 5;
+  var hi = Math.ceil((max + span * 0.15) / 5) * 5;
+  if (hi <= lo) hi = lo + 5;
+  var iw = W - pad.l - pad.r, ih = H - pad.t - pad.b;
+  var stepX = values.length > 1 ? iw / (values.length - 1) : 0;
+  var d = "";
+  values.forEach(function(v, i){
+    var n = num(v); if (n === null) return;
+    var x = pad.l + stepX * i, y = pad.t + ih - (n - lo) / (hi - lo) * ih;
+    d += (d ? " L" : "M") + x.toFixed(1) + " " + y.toFixed(1);
+  });
+  var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img">';
+  for (var g = 0; g <= 4; g++){
+    var y2 = pad.t + ih - (ih * g / 4);
+    s += '<line x1="' + pad.l + '" y1="' + y2 + '" x2="' + (W - pad.r) + '" y2="' + y2 + '" stroke="rgba(255,255,255,.08)"/>';
+    s += '<text x="' + (pad.l - 8) + '" y="' + (y2 + 4) + '" fill="#9aa1ad" font-size="11" text-anchor="end">' + (lo + (hi - lo) * g / 4).toFixed(0) + '</text>';
+  }
+  s += '<path d="' + d + '" fill="none" stroke="' + color + '" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>';
+  values.forEach(function(v, i){
+    var n = num(v); if (n === null) return;
+    var x = pad.l + stepX * i, y = pad.t + ih - (n - lo) / (hi - lo) * ih;
+    s += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="3.2" fill="' + color + '"/>';
+  });
+  s += '<text x="' + pad.l + '" y="' + (H - 6) + '" fill="#9aa1ad" font-size="10.5">' + esc(unit) + '</text>';
+  s += '</svg>';
+  el.innerHTML = s;
+}
+
+function recovery(r){
+  var b = num(r.power_before), a = num(r.power_after);
+  if (b === null || a === null || !b) return null;
+  return (a - b) / b * 100;
+}
+
+function render(){
+  document.getElementById("connText").textContent = t(conn === "online" ? "online" : conn === "connecting" ? "connecting" : "offline");
+  document.getElementById("connDot").className = "dot " + (conn === "online" ? (live ? "run" : "on") : "");
+
+  var last = runs.length ? runs[runs.length - 1] : null;
+  document.getElementById("panelVal").textContent = (live && live.panel) || (last && last.panel) || "—";
+  document.getElementById("updatedVal").textContent =
+    (live && live.ts) ? shortTime(live.ts) : (last ? shortTime(last.ts) : "—");
+
+  document.getElementById("kRuns").textContent = runs.length;
+
+  var recs = runs.map(recovery).filter(function(v){ return v !== null; });
+  var avg = recs.length ? recs.reduce(function(a, b){ return a + b; }, 0) / recs.length : null;
+  document.getElementById("kRecovery").innerHTML = (avg === null ? "—" : avg.toFixed(1)) + "<small>%</small>";
+
+  var dustNow = (live && num(live.dust) !== null) ? num(live.dust)
+    : (last && num(last.dust_after) !== null ? num(last.dust_after) : null);
+  document.getElementById("kDust").innerHTML = (dustNow === null ? "—" : dustNow.toFixed(1)) + "<small>%</small>";
+
+  var cracks = 0;
+  runs.forEach(function(r){ cracks += (num(r.cracks) || 0); });
+  document.getElementById("kCracks").textContent = cracks;
+
+  var hasPower = runs.some(function(r){ return num(r.power_before) !== null; });
+  document.getElementById("cardPower").style.display = hasPower ? "" : "none";
+  document.getElementById("cardRecovery").style.display = hasPower ? "" : "none";
+  var tbl = document.querySelector("table");
+  if (tbl) tbl.className = hasPower ? "" : "nopower";
+  var pn = document.getElementById("powerNote");
+  pn.style.display = hasPower ? "none" : "block";
+  pn.textContent = t("noPower");
+
+  bars(document.getElementById("chartSoiling"), runs.slice(-14), "dust_before", "dust_after", "%", "#ff6a3d");
+  bars(document.getElementById("chartPower"), runs.slice(-14), "power_before", "power_after", "W", "#ffc861");
+  line(document.getElementById("chartRecovery"), runs.slice(-30).map(recovery), "% recovery", "#41d18b");
+
+  var body = document.getElementById("rows");
+  var recent = runs.slice(-30).reverse();
+  body.innerHTML = recent.map(function(r){
+    var rc = recovery(r);
+    return "<tr>" +
+      "<td>" + shortTime(r.ts) + "</td>" +
+      "<td>" + esc(r.panel || "—") + "</td>" +
+      "<td>" + fmt(r.dust_before) + "%</td>" +
+      "<td>" + fmt(r.dust_after) + "%</td>" +
+      "<td class=\"pow\">" + fmt(r.power_before) + "</td>" +
+      "<td class=\"pow\">" + fmt(r.power_after) + "</td>" +
+      "<td class=\"pow\">" + (rc === null ? "—" : (rc >= 0 ? "+" : "") + rc.toFixed(1) + "%") + "</td>" +
+      "<td>" + (num(r.cracks) === null ? "0" : r.cracks) + "</td>" +
+      "<td>" + (num(r.duration_s) === null ? "—" : fmt(r.duration_s, 0) + " " + t("sec")) + "</td>" +
+      "</tr>";
+  }).join("");
+  document.getElementById("empty").style.display = runs.length ? "none" : "block";
+}
+
+/* ---------------------------------------------------------- measured data */
+/* Numbers copied from data/project.js — the team's recorded trials. */
+var MEASURED = {
+  soiling: [
+    { trial: 1, before: 47.5, after: 11.0 },
+    { trial: 2, before: 40.0, after: 9.5 },
+    { trial: 3, before: 47.5, after: 13.0 },
+    { trial: 4, before: 40.0, after: 6.0 },
+    { trial: 5, before: 28.0, after: 4.0 }
+  ],
+  power: [
+    { trial: 1, before: 10.5, after: 17.8 },
+    { trial: 2, before: 12.0, after: 18.1 },
+    { trial: 3, before: 10.5, after: 17.4 },
+    { trial: 4, before: 12.0, after: 18.8 },
+    { trial: 5, before: 14.4, after: 19.2 },
+    { trial: 6, before: 11.9, after: 18.3 }
+  ],
+  rul: { beforeYears: 26.3, afterYears: 33.6 }
+};
+
+function renderMeasured(){
+  var rows = function(list){
+    return list.map(function(r){
+      return "<tr><td>" + r.trial + "</td><td>" + r.before.toFixed(1) + "</td><td>" + r.after.toFixed(1) + "</td></tr>";
+    }).join("");
+  };
+  document.getElementById("mSoiling").innerHTML = rows(MEASURED.soiling);
+  document.getElementById("mPower").innerHTML = rows(MEASURED.power);
+
+  var recs = MEASURED.power.map(function(r){ return (r.after - r.before) / r.before * 100; });
+  var avg = recs.reduce(function(a, b){ return a + b; }, 0) / recs.length;
+  document.getElementById("mPowerAvg").textContent = t("mPowerAvg") + "+" + avg.toFixed(1) + "%";
+
+  document.getElementById("mRul").textContent =
+    MEASURED.rul.beforeYears.toFixed(1) + " → " + MEASURED.rul.afterYears.toFixed(1) + " " + t("mYears");
+}
+
+/* ------------------------------------------------------------------ stream */
+function connect(){
+  var es;
+  try { es = new EventSource(BASE + "/" + TOPIC + "/sse"); }
+  catch(e){ conn = "offline"; render(); return; }
+
+  es.addEventListener("open", function(){ conn = "online"; render(); });
+  es.addEventListener("message", function(ev){
+    conn = "online";
+    try {
+      var outer = JSON.parse(ev.data);
+      var payload = outer.message || outer.data || "";
+      if (typeof payload === "string" && payload) ingest(JSON.parse(payload));
+    } catch(e) {}
+    render();
+  });
+  es.addEventListener("error", function(){
+    conn = "offline"; render();
+    try { es.close(); } catch(e){}
+    setTimeout(connect, 4000);
+  });
+}
+
+function backfill(){
+  fetch(BASE + "/" + TOPIC + "/json?poll=1&since=all", { cache: "no-store" })
+    .then(function(r){ return r.ok ? r.text() : ""; })
+    .then(function(txt){
+      txt.split("\n").forEach(function(line){
+        if (!line.trim()) return;
+        try {
+          var o = JSON.parse(line);
+          var payload = o.message || o.data || "";
+          if (typeof payload === "string" && payload) ingest(JSON.parse(payload));
+        } catch(e) {}
+      });
+      render();
+    })
+    .catch(function(){});
+}
+
+document.getElementById("langBtn").addEventListener("click", function(){
+  lang = (lang === "ar") ? "en" : "ar";
+  localStorage.setItem("solarix.lang", lang);
+  applyLang();
+});
+
+load();
+applyLang();
+backfill();
+connect();
+setInterval(function(){ render(); }, 30000);
+</script>
+</body>
+</html>

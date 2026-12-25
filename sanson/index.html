@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SOLAR IX">
+<title>SOLAR IX — autonomous solar panel cleaning and inspection</title>
+<meta name="description" content="SOLAR IX is a robotic cleaner for solar panels: microfiber cleaning, fan cooling, electrostatic dust release, and three AI models that report soiling, cracks and remaining panel life.">
+<meta name="theme-color" content="#0a0b0d">
+<link rel="preload" href="assets/fonts/aime-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/melange-grotesk-350.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#main" data-i18n="skip">Skip to content</a>
+
+<header class="head">
+  <div class="wrap head-in">
+    <a class="brand" href="#/" aria-label="SOLAR IX">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+        <rect x="1" y="1" width="30" height="30" rx="8" fill="none" stroke="currentColor" stroke-opacity=".32"/>
+        <circle cx="16" cy="12" r="4.2" fill="currentColor"/>
+        <path d="M16 3.4v2.2M16 18.4v2.2M7.4 12h2.2M22.4 12h2.2M10.4 6.4l1.6 1.6M20 17.6l1.6 1.6M21.6 6.4 20 8M12 17.6l-1.6 1.6" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-opacity=".85"/>
+        <path d="M5.6 23.4h20.8M5.6 26.6h20.8" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-opacity=".5"/>
+      </svg>
+      <span class="brand-text">
+        <strong data-i18n="brand">SOLAR IX</strong>
+        <small data-i18n="brandSub">Autonomous cleaning · AI inspection</small>
+      </span>
+    </a>
+
+    <nav class="nav" id="nav" aria-label="Sections"></nav>
+
+    <div class="head-tools">
+      <button class="install-btn" id="installBtn" type="button" hidden data-i18n="push.install">Install</button>
+      <button class="lang" id="langBtn" type="button" data-i18n-aria="langAria">العربية</button>
+      <button class="burger" id="burger" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu">
+        <span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- ============================ OVERVIEW ============================ -->
+  <section class="route" id="route-home" data-route="/">
+    <div class="wrap hero">
+      <div class="hero-copy">
+        <p class="eyebrow" data-i18n="hero.eyebrow"></p>
+        <h1 data-i18n="hero.title"></h1>
+        <p class="lead" data-i18n="hero.lead"></p>
+        <div class="hero-cta">
+          <a class="btn btn-solid" href="#/results" data-i18n="hero.ctaPrimary"></a>
+          <a class="btn btn-ghost" href="#/dashboard" data-i18n="hero.ctaSecondary"></a>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <figure class="shot hero-shot">
+          <img src="assets/img/robot-hero.jpg" width="1090" height="720" decoding="async"
+               alt="The finished SOLAR IX robot: an acrylic frame on four yellow wheels, a camera on a mast, and the microfiber roller under the chassis."
+               data-i18n-alt="hero.shotAlt">
+          <figcaption>
+            <span class="shot-tag" data-i18n="hero.shotTag"></span>
+            <span data-i18n="hero.shotCap"></span>
+          </figcaption>
+        </figure>
+        <div class="pv-chips">
+          <span class="chip"><b id="chipBefore">47.5%</b> <span data-i18n="results.before"></span></span>
+          <span class="chip-arrow" aria-hidden="true">→</span>
+          <span class="chip chip-amber"><b id="chipAfter">11.0%</b> <span data-i18n="results.after"></span></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="wrap">
+      <div class="stats" id="stats"></div>
+      <p class="prov-note" data-i18n="provNote"></p>
+    </div>
+
+    <div class="wrap overview">
+      <a class="ov-card" href="#/system">
+        <span class="ov-n" aria-hidden="true">01</span>
+        <h2 data-i18n="system.title"></h2>
+        <p data-i18n="system.lead"></p>
+        <span class="ov-go" aria-hidden="true">→</span>
+      </a>
+      <a class="ov-card" href="#/models">
+        <span class="ov-n" aria-hidden="true">02</span>
+        <h2 data-i18n="models.title"></h2>
+        <p data-i18n="models.lead"></p>
+        <span class="ov-go" aria-hidden="true">→</span>
+      </a>
+      <a class="ov-card" href="#/dashboard">
+        <span class="ov-n" aria-hidden="true">04</span>
+        <h2 data-i18n="dash.title"></h2>
+        <p data-i18n="dash.lead"></p>
+        <span class="ov-go" aria-hidden="true">→</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- ============================ MACHINE ============================ -->
+  <section class="route" id="route-system" data-route="/system">
+    <div class="wrap">
+      <header class="sec-head">
+        <p class="sec-label" data-i18n="system.label"></p>
+        <h1 data-i18n="system.title"></h1>
+        <p class="lead" data-i18n="system.lead"></p>
+      </header>
+      <div class="mech-photos">
+        <figure class="shot mech-shot">
+          <img src="assets/img/robot-full.jpg" width="1280" height="720" loading="lazy" decoding="async"
+               alt="The SOLAR IX robot on a workbench: acrylic decks, yellow drive wheels, the camera on its mast, and the microfiber roller lying beside it."
+               data-i18n-alt="system.shotAlt">
+          <figcaption data-i18n="system.shotCap"></figcaption>
+        </figure>
+        <div class="shot-strip">
+          <figure class="shot">
+            <img src="assets/img/detail-wheel.jpg" width="330" height="300" loading="lazy" decoding="async"
+                 alt="The yellow drive wheel and the lower deck of the robot." data-i18n-alt="system.shotWheelAlt">
+            <figcaption data-i18n="system.shotWheel"></figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="assets/img/detail-cam.jpg" width="270" height="240" loading="lazy" decoding="async"
+                 alt="The camera mounted on its threaded-rod mast." data-i18n-alt="system.shotCamAlt">
+            <figcaption data-i18n="system.shotCam"></figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="assets/img/detail-roller.jpg" width="250" height="200" loading="lazy" decoding="async"
+                 alt="The microfiber roller off the frame." data-i18n-alt="system.shotRollerAlt">
+            <figcaption data-i18n="system.shotRoller"></figcaption>
+          </figure>
+        </div>
+      </div>
+
+      <div class="mech" id="mechList"></div>
+      <div class="hardware">
+        <div class="hw-head">
+          <h2 data-i18n="system.hardwareLabel"></h2>
+          <p data-i18n="system.hardwareNote"></p>
+        </div>
+        <ul class="hw-list" id="hwList"></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ MODELS ============================ -->
+  <section class="route" id="route-models" data-route="/models">
+    <div class="wrap">
+      <header class="sec-head">
+        <p class="sec-label" data-i18n="models.label"></p>
+        <h1 data-i18n="models.title"></h1>
+        <p class="lead" data-i18n="models.lead"></p>
+      </header>
+      <p class="pipeline" data-i18n="models.pipeline"></p>
+      <div class="models" id="modelList"></div>
+    </div>
+  </section>
+
+  <!-- ============================ RESULTS ============================ -->
+  <section class="route" id="route-results" data-route="/results">
+    <div class="wrap">
+      <header class="sec-head">
+        <p class="sec-label" data-i18n="results.label"></p>
+        <h1 data-i18n="results.title"></h1>
+        <p class="lead" data-i18n="results.lead"></p>
+      </header>
+
+      <div class="charts">
+        <figure class="chart-card">
+          <figcaption>
+            <h2 data-i18n="results.chartSoiling"></h2>
+            <span class="tag tag-measured" data-i18n="prov.measured"></span>
+          </figcaption>
+          <div class="chart" id="chartSoiling"></div>
+        </figure>
+        <figure class="chart-card">
+          <figcaption>
+            <h2 data-i18n="results.chartPower"></h2>
+            <span class="tag tag-measured" data-i18n="prov.measured"></span>
+          </figcaption>
+          <div class="chart" id="chartPower"></div>
+        </figure>
+      </div>
+
+      <figure class="chart-card chart-wide">
+        <figcaption>
+          <h2 data-i18n="results.chartRemoval"></h2>
+          <span class="tag tag-measured" data-i18n="prov.measured"></span>
+        </figcaption>
+        <div class="chart" id="chartRemoval"></div>
+      </figure>
+
+      <div class="tables">
+        <div class="table-block">
+          <h2 data-i18n="results.soilingTableTitle"></h2>
+          <div class="table-scroll">
+            <table class="data" id="tblSoiling"></table>
+          </div>
+        </div>
+        <div class="table-block">
+          <h2 data-i18n="results.powerTableTitle"></h2>
+          <div class="table-scroll">
+            <table class="data" id="tblPower"></table>
+          </div>
+        </div>
+      </div>
+
+      <p class="footnote" data-i18n="results.footnote"></p>
+
+      <div class="life">
+        <div class="life-copy">
+          <h2 data-i18n="results.lifeTitle"></h2>
+          <p data-i18n="results.lifeLead"></p>
+        </div>
+        <div class="life-vis" id="lifeVis"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ DASHBOARD ============================ -->
+  <section class="route" id="route-dashboard" data-route="/dashboard">
+    <div class="wrap">
+      <header class="sec-head">
+        <p class="sec-label" data-i18n="dash.label"></p>
+        <h1 data-i18n="dash.title"></h1>
+        <p class="lead" data-i18n="dash.lead"></p>
+      </header>
+
+      <section class="cam-card" id="camPanel" hidden aria-labelledby="camTitle">
+        <!-- filled by live.js -->
+      </section>
+
+      <div class="push-card" id="pushCard" hidden></div>
+
+      <div class="mode-bar">
+        <span class="mode" id="modeBadge"><i></i><b></b></span>
+        <p id="modeNote"></p>
+        <button class="btn btn-solid btn-sm" id="simBtn" type="button" data-i18n="dash.simulate"></button>
+      </div>
+
+      <div class="board">
+        <div class="feed">
+          <div class="feed-head">
+            <h2 data-i18n="dash.feedTitle"></h2>
+            <span class="count" id="runCount"></span>
+          </div>
+          <div class="feed-filter" role="group" aria-label="Filter runs">
+            <button type="button" class="chip-btn is-on" data-filter="all" data-i18n="dash.filterAll"></button>
+            <button type="button" class="chip-btn" data-filter="cracks" data-i18n="dash.filterCracks"></button>
+          </div>
+          <ul class="runs" id="runList"></ul>
+        </div>
+
+        <div class="detail" id="runDetail"></div>
+      </div>
+      <p class="footnote" id="simNote" data-i18n="dash.simulateNote"></p>
+    </div>
+  </section>
+
+  <!-- ============================ CONNECT ============================ -->
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div>
+      <strong data-i18n="footer.line"></strong>
+      <p data-i18n="footer.sub"></p>
+      <p class="foot-contact"><span data-i18n="footer.contact"></span> <a href="tel:+201207550157" dir="ltr">+20 120 755 0157</a></p>
+    </div>
+    <p class="foot-meta"><span data-i18n="footer.updated"></span> <span id="footDate"></span></p>
+  </div>
+</footer>
+
+<div class="toasts" id="toasts" aria-live="polite" aria-atomic="false"></div>
+
+<script src="data/project.js"></script>
+<script src="i18n.js"></script>
+<script src="app.js"></script>
+<script src="live.js"></script>
+</body>
+</html>
