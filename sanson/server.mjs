@@ -627,7 +627,7 @@ const server = http.createServer(async (req, res) => {
       const sent = new URLSearchParams(body || "").get("password") || "";
       if (sent === SITE_PASS) {
         res.writeHead(303, {
-          "Set-Cookie": PASS_COOKIE + "=" + passToken() + "; Path=/; HttpOnly; SameSite=Lax; Max-Age=604800",
+          "Set-Cookie": PASS_COOKIE + "=" + passToken() + "; Path=/; HttpOnly; SameSite=Lax",
           Location: "/"
         }).end();
         return;
