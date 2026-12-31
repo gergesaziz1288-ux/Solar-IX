@@ -58,9 +58,9 @@ window.SOLARIX_DATA = {
     { key: "driver", name: "Motor driver", img: "assets/img/comp-driver.jpg" },
     { key: "relay", name: "Relay module", img: "assets/img/comp-relay.jpg" },
     { key: "regulator", name: "Voltage regulator", img: "assets/img/comp-regulator.jpg" },
-    { key: "brush", name: "Microfiber roller", icon: "roller" },
-    { key: "wheels", name: "Silicone wheels", icon: "wheel" },
-    { key: "fans", name: "Cooling fans ×2", icon: "fan" },
+    { key: "brush", name: "Microfiber roller", img: "assets/img/detail-roller.jpg" },
+    { key: "wheels", name: "Silicone wheels", img: "assets/img/detail-wheel.jpg" },
+    { key: "fans", name: "Cooling fan", icon: "fan" },
     { key: "ir", name: "IR sensors", icon: "sensor" }
   ],
 
