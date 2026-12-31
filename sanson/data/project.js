@@ -52,16 +52,16 @@ window.SOLARIX_DATA = {
 
   /* ---- Hardware ------------------------------------------------------------ */
   components: [
-    { key: "arduino", name: "Arduino UNO" },
-    { key: "webcam", name: "USB webcam" },
-    { key: "tt", name: "TT gear motors ×4" },
-    { key: "driver", name: "Motor driver" },
-    { key: "relay", name: "Relay module" },
-    { key: "regulator", name: "Voltage regulator" },
-    { key: "brush", name: "Microfiber roller" },
-    { key: "wheels", name: "Silicone wheels" },
-    { key: "fans", name: "Cooling fans ×2" },
-    { key: "ir", name: "IR sensors" }
+    { key: "arduino", name: "Arduino UNO", img: "assets/img/comp-arduino.jpg" },
+    { key: "webcam", name: "USB webcam", img: "assets/img/comp-webcam.jpg" },
+    { key: "tt", name: "TT gear motors ×4", img: "assets/img/comp-tt.jpg" },
+    { key: "driver", name: "Motor driver", img: "assets/img/comp-driver.jpg" },
+    { key: "relay", name: "Relay module", img: "assets/img/comp-relay.jpg" },
+    { key: "regulator", name: "Voltage regulator", img: "assets/img/comp-regulator.jpg" },
+    { key: "brush", name: "Microfiber roller", icon: "roller" },
+    { key: "wheels", name: "Silicone wheels", icon: "wheel" },
+    { key: "fans", name: "Cooling fans ×2", icon: "fan" },
+    { key: "ir", name: "IR sensors", icon: "sensor" }
   ],
 
   /* ---- Recorded runs shown on the dashboard -------------------------------

@@ -181,10 +181,23 @@
     }).join("");
   }
 
+  var HW_ICONS = {
+    roller: ICONS.brush,
+    fan: ICONS.fan,
+    wheel: '<svg class="hw-ico" viewBox="0 0 48 48" fill="none" aria-hidden="true"><circle cx="24" cy="24" r="15" stroke="currentColor" stroke-width="1.4"/><circle cx="24" cy="24" r="4" stroke="currentColor" stroke-width="1.4"/><path d="M24 9v11M24 28v11M9 24h11M28 24h11" stroke="currentColor" stroke-width="1.2" opacity=".55"/></svg>',
+    sensor: '<svg class="hw-ico" viewBox="0 0 48 48" fill="none" aria-hidden="true"><rect x="8" y="17" width="13" height="14" rx="3" stroke="currentColor" stroke-width="1.4"/><path d="M26 20c3 2.4 3 5.6 0 8M31 16c6 5 6 11 0 16M36 12c9 7 9 17 0 24" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" opacity=".65"/></svg>'
+  };
+
   function renderHardware() {
     var el = $("#hwList");
     if (!el) return;
-    el.innerHTML = (D.components || []).map(function (c) { return "<li>" + esc(c.name) + "</li>"; }).join("");
+    el.innerHTML = (D.components || []).map(function (c) {
+      var media = c.img
+        ? '<img src="' + esc(c.img) + '" alt="' + esc(c.name) + '" loading="lazy">'
+        : (HW_ICONS[c.icon] || "");
+      return '<li class="hw-card"><div class="hw-media">' + media + "</div>" +
+        '<span class="hw-name">' + esc(c.name) + "</span></li>";
+    }).join("");
   }
 
   function renderModels() {

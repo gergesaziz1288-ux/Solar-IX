@@ -31,6 +31,7 @@
    ========================================================================= */
 
 import http from "node:http";
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -511,6 +512,23 @@ function normaliseRun(input) {
 function serveStatic(req, res, pathname) {
   let rel = decodeURIComponent(pathname);
   if (rel === "/" || rel === "") rel = "/index.html";
+
+  /* Only the public app files are served from this folder. The server's own
+     sources, its data folder (push keys, the run database) and package files
+     are never downloadable from the public URL. data/project.js stays public
+     because index.html loads it as a script. */
+  const low = rel.toLowerCase();
+  const blocked =
+    (low.startsWith("/data/") && low !== "/data/project.js") ||
+    low.startsWith("/api/") ||
+    low.startsWith("/.git") ||
+    /\.(mjs|db|sqlite|sqlite3|env|key|pem|log)$/.test(low) ||
+    /^\/(package\.json|package-lock\.json|readme\.md|dockerfile|procfile)$/.test(low);
+  if (blocked) {
+    res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" }).end("not found");
+    return;
+  }
+
   const file = path.join(ROOT, path.normalize(rel).replace(/^(\.\.[/\\])+/, ""));
   if (!file.startsWith(ROOT)) { res.writeHead(403).end("forbidden"); return; }
   fs.stat(file, (err, stat) => {
@@ -530,6 +548,65 @@ function serveStatic(req, res, pathname) {
 }
 
 /* ---- server -------------------------------------------------------------- */
+/* ---- password gate ------------------------------------------------------
+   The whole site sits behind one password so the link is not public. Set it
+   with the SITE_PASS environment variable on the host, or change the default
+   below. The camera sender posts frames to /api/live/* which stays open, so
+   the robot keeps sending without the password. */
+const SITE_PASS = process.env.SITE_PASS || "solarix2027";
+const PASS_COOKIE = "solarix_pass";
+const OPEN_PATHS = new Set([
+  "/login",
+  "/api/health",
+  "/api/live/frame",
+  "/api/live/detections",
+  "/api/live/start",
+  "/api/live/stop"
+]);
+
+function passToken() {
+  return crypto.createHash("sha256").update(SITE_PASS + "|solarix-ix").digest("hex").slice(0, 40);
+}
+function cookieValue(req, name) {
+  const raw = req.headers.cookie || "";
+  for (const part of raw.split(";")) {
+    const i = part.indexOf("=");
+    if (i < 0) continue;
+    if (part.slice(0, i).trim() === name) return part.slice(i + 1).trim();
+  }
+  return "";
+}
+function isAuthed(req) {
+  return cookieValue(req, PASS_COOKIE) === passToken();
+}
+function loginPage(failed) {
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SOLAR IX — sign in</title>
+<style>
+:root{--bg:#0a0b0d;--panel:#12141a;--line:rgba(255,255,255,.1);--ink:#f2f3f5;--dim:#9aa1ad;--hot:#ff6a3d}
+*{box-sizing:border-box}html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);
+font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.wrap{min-height:100%;display:grid;place-items:center;padding:24px}
+.card{width:100%;max-width:380px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:30px 26px}
+.brand{font-size:12px;letter-spacing:.22em;color:var(--dim);text-transform:uppercase}
+h1{font-size:22px;margin:14px 0 6px;font-weight:600}
+p{color:var(--dim);font-size:13.5px;line-height:1.6;margin:0 0 20px}
+input{width:100%;padding:13px 14px;border-radius:10px;border:1px solid var(--line);
+background:#0c0e12;color:var(--ink);font-size:15px;outline:none}
+input:focus{border-color:rgba(255,106,61,.6)}
+button{width:100%;margin-top:12px;padding:13px;border-radius:10px;border:0;background:var(--hot);
+color:#12141a;font-size:15px;font-weight:650;cursor:pointer}
+.err{margin-top:12px;color:#ff7b85;font-size:13px}
+</style></head><body><div class="wrap"><form class="card" method="post" action="/login">
+<div class="brand">SOLAR IX</div><h1>Sign in</h1>
+<p>This site is private. Enter the password to open it.</p>
+<input type="password" name="password" placeholder="Password" autofocus autocomplete="current-password">
+<button type="submit">Open</button>
+${failed ? '<div class="err">Wrong password, try again.</div>' : ""}
+</form></div></body></html>`;
+}
+
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://${req.headers.host || "localhost"}`);
   const { pathname } = url;
@@ -540,6 +617,33 @@ const server = http.createServer(async (req, res) => {
       "Access-Control-Allow-Headers": "Content-Type",
       "Access-Control-Allow-Methods": "GET,POST,OPTIONS"
     }).end();
+    return;
+  }
+
+  /* ---- password gate ---------------------------------------------------- */
+  if (pathname === "/login") {
+    if (req.method === "POST") {
+      const body = await readBody(req);
+      const sent = new URLSearchParams(body || "").get("password") || "";
+      if (sent === SITE_PASS) {
+        res.writeHead(303, {
+          "Set-Cookie": PASS_COOKIE + "=" + passToken() + "; Path=/; HttpOnly; SameSite=Lax; Max-Age=604800",
+          Location: "/"
+        }).end();
+        return;
+      }
+      res.writeHead(401, { "Content-Type": "text/html; charset=utf-8" }).end(loginPage(true));
+      return;
+    }
+    res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" }).end(loginPage(false));
+    return;
+  }
+  if (!OPEN_PATHS.has(pathname) && !isAuthed(req)) {
+    if (pathname.startsWith("/api/")) {
+      json(res, 401, { ok: false, error: "password required" });
+    } else {
+      res.writeHead(303, { Location: "/login" }).end();
+    }
     return;
   }
 
