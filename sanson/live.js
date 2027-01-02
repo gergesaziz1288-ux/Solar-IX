@@ -103,6 +103,10 @@
         '<canvas id="camOverlay" aria-hidden="true"></canvas>' +
         '<span class="cam-run" id="camRun" hidden></span>' +
         '<span class="cam-meta" id="camMeta"></span>' +
+        '<div class="cam-readouts" id="camReadouts" hidden>' +
+          '<div class="cam-ro"><span class="cam-ro-lbl" id="roLblSoil"></span><b class="cam-ro-val" id="roSoil">—</b></div>' +
+          '<div class="cam-ro"><span class="cam-ro-lbl" id="roLblCrack"></span><b class="cam-ro-val" id="roCrack">—</b></div>' +
+        '</div>' +
         '<div class="cam-empty" id="camEmpty"><div class="cam-empty-in">' +
           '<svg class="cam-empty-icon" viewBox="0 0 48 48" fill="none" aria-hidden="true">' +
             '<rect x="5" y="12" width="27" height="24" rx="3.5" stroke="currentColor" stroke-width="1.5"/>' +
@@ -149,9 +153,48 @@
     var stageEl = $("#camStage");
     if (stageEl) stageEl.setAttribute("aria-label", t("cam.imgAlt"));
     $("#camNote").textContent = S.low ? t("cam.lowNote") : t("cam.fullNote");
+    var ls = $("#roLblSoil"), lc = $("#roLblCrack");
+    if (ls) ls.textContent = t("cam.soilLabel");
+    if (lc) lc.textContent = t("cam.crackLabel");
+    renderReadouts();
     renderLegend();
     renderState();
     renderEmpty();
+  }
+
+  function toNum(v) {
+    if (v === null || v === undefined || v === "") return null;
+    var n = Number(v);
+    return isFinite(n) ? n : null;
+  }
+
+  /* share of the frame the crack boxes cover, used when the sender does not
+     send a crack percentage of its own */
+  function crackShare(det) {
+    if (!det) return null;
+    var list = (det.cracks || []).concat(det.points || []);
+    var sum = 0;
+    for (var i = 0; i < list.length; i++) {
+      var c = list[i];
+      var w = toNum(c.w), h = toNum(c.h);
+      if (w && h) sum += Math.abs(w * h);
+    }
+    if (!sum) return null;
+    return Math.max(0, Math.min(100, sum));
+  }
+
+  function renderReadouts() {
+    var box = $("#camReadouts");
+    if (!box) return;
+    var det = S.det || {};
+    var soil = toNum(det.soiling);
+    var crack = toNum(det.crackPct);
+    if (crack === null) crack = crackShare(det);
+    if (soil === null && crack === null) { box.hidden = true; return; }
+    box.hidden = false;
+    var a = $("#roSoil"), b = $("#roCrack");
+    if (a) a.textContent = soil === null ? "—" : soil.toFixed(1) + "%";
+    if (b) b.textContent = crack === null ? "—" : crack.toFixed(1) + "%";
   }
 
   function renderLegend() {
@@ -300,6 +343,7 @@
       S.es.addEventListener("detections", function (ev) {
         try { S.det = JSON.parse(ev.data); } catch (e) { return; }
         S.detAt = Date.now();
+        renderReadouts();
         renderLegend();
         drawOverlay();
       });

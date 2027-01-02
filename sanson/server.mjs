@@ -404,7 +404,10 @@ function normaliseDetections(input) {
       severity: SEVERITIES.includes(p.severity) ? p.severity : "medium",
       label: p.label || p.id || `P-${i + 1}`
     }));
-  if (Number.isFinite(num(input.soiling))) out.soiling = num(input.soiling);
+  const soilIn = input.soiling ?? input.dust ?? input.soilPct ?? input.dustPct;
+  if (Number.isFinite(num(soilIn))) out.soiling = num(soilIn);
+  const crackIn = input.crackPct ?? input.cracksPct ?? input.crackShare;
+  if (Number.isFinite(num(crackIn))) out.crackPct = num(crackIn);
   if (input.note) out.note = String(input.note).slice(0, 200);
   if (input.panel) out.panel = String(input.panel).slice(0, 40);
   if (input.runId) out.runId = String(input.runId).slice(0, 80);

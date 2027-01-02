@@ -717,6 +717,30 @@ html[lang="ar"] .cam-state { letter-spacing: 0; text-transform: none; font-size:
 }
 html[lang="ar"] .cam-run { letter-spacing: 0; text-transform: none; font-size: 11px; }
 .cam-run[hidden] { display: none; }
+.cam-readouts {
+  position: absolute; inset-block-end: 8px; inset-inline-start: 9px;
+  display: flex; gap: 7px; pointer-events: none;
+}
+.cam-readouts[hidden] { display: none; }
+.cam-ro {
+  display: grid; gap: 0; min-width: 88px;
+  background: rgba(6,8,11,.74); border: 1px solid rgba(255,255,255,.14);
+  border-radius: 9px; padding: 4px 10px 5px;
+}
+.cam-ro-lbl {
+  font-size: 9px; letter-spacing: .09em; text-transform: uppercase;
+  color: rgba(255,255,255,.6); line-height: 1.5;
+}
+html[lang="ar"] .cam-ro-lbl { letter-spacing: 0; text-transform: none; font-size: 10px; }
+.cam-ro-val {
+  font-size: 18px; font-weight: 650; color: #fff; line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width:520px){
+  .cam-ro { min-width: 74px; padding: 3px 8px 4px; }
+  .cam-ro-val { font-size: 15px; }
+}
+
 .cam-meta {
   position: absolute; inset-block-end: 8px; inset-inline-end: 9px;
   font-family: var(--font-mono); font-size: 10px; color: rgba(255,255,255,.66);
