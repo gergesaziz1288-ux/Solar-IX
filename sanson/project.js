@@ -58,10 +58,10 @@ window.SOLARIX_DATA = {
     { key: "driver", name: "Motor driver", img: "assets/img/comp-driver.jpg" },
     { key: "relay", name: "Relay module", img: "assets/img/comp-relay.jpg" },
     { key: "regulator", name: "Voltage regulator", img: "assets/img/comp-regulator.jpg" },
-    { key: "brush", name: "Microfiber roller", img: "assets/img/detail-roller.jpg" },
-    { key: "wheels", name: "Silicone wheels", img: "assets/img/detail-wheel.jpg" },
-    { key: "fans", name: "Cooling fan", icon: "fan" },
-    { key: "ir", name: "IR sensors", icon: "sensor" }
+    { key: "brush", name: "Microfiber roller", img: "assets/img/comp-roller.jpg" },
+    { key: "wheels", name: "Silicone wheels", img: "assets/img/comp-wheel.jpg" },
+    { key: "fans", name: "Cooling fan", img: "assets/img/comp-fan.jpg" },
+    { key: "ir", name: "IR sensors", img: "assets/img/comp-ir.jpg" }
   ],
 
   /* ---- Recorded runs shown on the dashboard -------------------------------
